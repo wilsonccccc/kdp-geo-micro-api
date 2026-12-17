@@ -6,6 +6,7 @@
     "mode": {
       "title": "Mode",
       "type": "string",
+      "editor": "select",
       "description": "Choose geo_audit (llms.txt/robots/CSP + Article 50 signals), article50_audit (EU AI Act Article 50 compliance), structured_extract (title, meta, OpenGraph, headings, JSON-LD for AI/MCP pipelines), or kdp_preflight (batch KDP cover wrap & royalty).",
       "enum": ["geo_audit", "article50_audit", "structured_extract", "kdp_preflight"],
       "default": "geo_audit"
