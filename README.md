@@ -6,6 +6,21 @@ Zero-dependency **Cloudflare Workers**, **RapidAPI** (OpenAPI 3.1), **Apify Pay-
 - **Live OpenAPI 3.1 Spec**: [`https://kdp-geo-micro-api.f76560453.workers.dev/openapi.yaml`](https://kdp-geo-micro-api.f76560453.workers.dev/openapi.yaml)
 - **B2B Generator & References**: [`useaitools.me/tools/llms-txt-generator/`](https://useaitools.me/tools/llms-txt-generator/) · [`kdp.useaitools.net`](https://kdp.useaitools.net/) · [`useaiimage.com/article-50-ai-provenance/`](https://useaiimage.com/article-50-ai-provenance/)
 
+- **Apify Store & MCP URL**: [`https://apify.com/flyinghippo/kdp-geo-micro-api`](https://apify.com/flyinghippo/kdp-geo-micro-api)
+
+### Quick Install in Claude Code / Claude Desktop / Cursor (`mcp.json`)
+
+```json
+{
+  "mcpServers": {
+    "kdp-geo-micro-api": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "https://mcp.apify.com/?actors=flyinghippo/kdp-geo-micro-api"]
+    }
+  }
+}
+```
+
 ---
 
 ## Core Capabilities
@@ -47,7 +62,7 @@ node apify/main.mjs '{"mode":"kdp_preflight","kdpJobs":[{"trim":"6x9","pages":20
 ```
 
 ### Connect from Claude Desktop / Cursor / MCP Clients (via Apify MCP Server)
-Once published to Apify Store, enable the Actor inside Apify Console **MCP Server** integrations and point your MCP client to `https://mcp.apify.com/?actors=<YOUR_USERNAME>/kdp-geo-micro-api` with input schema matching `.actor/input_schema.json`.
+Point your MCP client directly to `https://mcp.apify.com/?actors=flyinghippo/kdp-geo-micro-api` (see the `mcpServers` JSON snippet at the top of this README) with input schema matching `.actor/input_schema.json`.
 
 ---
 
