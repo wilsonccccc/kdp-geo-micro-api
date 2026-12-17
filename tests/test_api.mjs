@@ -241,6 +241,16 @@ test('RapidAPI shared secret enforcement uses constant-time comparison and block
     env
   );
   assert.equal(resRight.status, 200);
+
+  // Fail-closed checks when demo mode is disabled or secret is empty whitespace
+  const resFailClosed = await worker.fetch(
+    new Request('https://api.example.com/v1/kdp/cover-wrap-spec', {
+      method: 'POST',
+      body: JSON.stringify({ pages: 200 }),
+    }),
+    { ALLOW_UNAUTHENTICATED_DEMO: 'false', RAPIDAPI_PROXY_SECRET: '   ' }
+  );
+  assert.equal(resFailClosed.status, 401);
 });
 
 test('Apify Actor runner writes clean dataset output locally', async () => {

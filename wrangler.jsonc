@@ -16,7 +16,7 @@
     }
   },
   "vars": {
-    "ALLOW_UNAUTHENTICATED_DEMO": "true",
+    "ALLOW_UNAUTHENTICATED_DEMO": "false",
     "MAX_FETCH_BYTES": "524288"
   }
 }

@@ -24,10 +24,15 @@ function jsonResponse(payload, status = 200) {
 }
 
 async function verifySecretTimingSafe(provided, expected) {
+  const cleanProvided = String(provided || '').trim();
+  const cleanExpected = String(expected || '').trim();
+  if (!cleanProvided || !cleanExpected) {
+    return false;
+  }
   const encoder = new TextEncoder();
   const [providedHash, expectedHash] = await Promise.all([
-    crypto.subtle.digest('SHA-256', encoder.encode(String(provided || ''))),
-    crypto.subtle.digest('SHA-256', encoder.encode(String(expected || ''))),
+    crypto.subtle.digest('SHA-256', encoder.encode(cleanProvided)),
+    crypto.subtle.digest('SHA-256', encoder.encode(cleanExpected)),
   ]);
   if (typeof crypto.subtle.timingSafeEqual === 'function') {
     return crypto.subtle.timingSafeEqual(providedHash, expectedHash);
@@ -36,12 +41,12 @@ async function verifySecretTimingSafe(provided, expected) {
 }
 
 async function isAuthorized(request, env) {
-  const configuredSecret = env?.RAPIDAPI_PROXY_SECRET;
+  const configuredSecret = String(env?.RAPIDAPI_PROXY_SECRET || '').trim();
   if (configuredSecret) {
     const provided = request.headers.get('X-RapidAPI-Proxy-Secret') || '';
     return verifySecretTimingSafe(provided, configuredSecret);
   }
-  return String(env?.ALLOW_UNAUTHENTICATED_DEMO || 'false').toLowerCase() === 'true';
+  return String(env?.ALLOW_UNAUTHENTICATED_DEMO || 'false').trim().toLowerCase() === 'true';
 }
 
 async function readJsonBody(request) {
