@@ -1,5 +1,5 @@
 import { timingSafeEqual as nodeTimingSafeEqual } from 'node:crypto';
-import { auditArticle50Compliance, auditSiteGeo } from './geoAuditor.mjs';
+import { auditArticle50Compliance, auditSiteGeo, extractStructuredSignals } from './geoAuditor.mjs';
 import {
   auditPdfBleedAndGutter,
   computeCoverWrapSpec,
@@ -77,7 +77,7 @@ export function createHandler({ fetchImpl = fetch } = {}) {
           return jsonResponse({
             ok: true,
             service: 'kdp-geo-micro-api',
-            version: '1.1.0',
+            version: '1.2.0',
             endpoints: [
               'GET /health',
               'GET /openapi.yaml',
@@ -86,6 +86,7 @@ export function createHandler({ fetchImpl = fetch } = {}) {
               'POST /v1/kdp/royalty-estimate',
               'POST /v1/geo/audit-url',
               'POST /v1/geo/article50-audit',
+              'POST /v1/geo/structured-extract',
             ],
             web_tools: {
               kdp_spine_calc: 'https://kdp-spine-calc.pages.dev/',
@@ -155,6 +156,15 @@ export function createHandler({ fetchImpl = fetch } = {}) {
           }
           const report = await auditArticle50Compliance(body, { fetchImpl, maxBytes });
           return jsonResponse({ ok: true, ...report });
+        }
+
+        if (url.pathname === '/v1/geo/structured-extract') {
+          const body = await readJsonBody(request);
+          if (!body.url) {
+            return jsonResponse({ ok: false, error: 'url is required.' }, 400);
+          }
+          const extracted = await extractStructuredSignals(body, { fetchImpl, maxBytes });
+          return jsonResponse({ ok: true, ...extracted });
         }
 
         return jsonResponse({ ok: false, error: 'Not Found' }, 404);

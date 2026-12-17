@@ -333,3 +333,81 @@ test('POST /v1/geo/article50-audit and Apify article50_audit/geo_audit modes eva
   assert.equal(rows[0].article50Detected, true);
   fs.rmSync(tmpDir, { recursive: true, force: true });
 });
+
+test('POST /v1/geo/structured-extract and Apify PPE billing + eventChargeLimitReached guard', async () => {
+  const fetchStub = makeMockFetch({
+    'https://docs.example.com/guide': {
+      status: 200,
+      headers: { 'Content-Type': 'text/html' },
+      body: `<!doctype html><html lang="en"><head>
+        <title>B2B GEO Indexing Guide</title>
+        <meta name="description" content="Complete technical breakdown for AI search readiness." />
+        <meta property="og:title" content="B2B GEO Guide OG" />
+        <link rel="canonical" href="https://docs.example.com/guide" />
+        <script type="application/ld+json">{"@type":"TechArticle","name":"GEO Guide"}</script>
+      </head><body>
+        <h1>GEO Indexing Playbook</h1>
+        <h2>Step 1: Add llms.txt</h2>
+      </body></html>`,
+    },
+    'https://docs.example.com/second': {
+      status: 200,
+      headers: { 'Content-Type': 'text/html' },
+      body: '<html><head><title>Second Page</title></head><body><h1>Second</h1></body></html>',
+    },
+  });
+
+  const worker = createHandler({ fetchImpl: fetchStub });
+  const env = { ALLOW_UNAUTHENTICATED_DEMO: 'true' };
+  const extRes = await worker.fetch(
+    new Request('https://api.example.com/v1/geo/structured-extract', {
+      method: 'POST',
+      body: JSON.stringify({ url: 'https://docs.example.com/guide' }),
+    }),
+    env
+  );
+  assert.equal(extRes.status, 200);
+  const extJson = await extRes.json();
+  assert.equal(extJson.title, 'B2B GEO Indexing Guide');
+  assert.equal(extJson.openGraph.title, 'B2B GEO Guide OG');
+  assert.deepEqual(extJson.headings.h1, ['GEO Indexing Playbook']);
+  assert.deepEqual(extJson.jsonLdTypes, ['TechArticle']);
+
+  // Verify Actor.charge calls & budget limit early stop
+  const charged = [];
+  const pushed = [];
+  const stubSdk = {
+    async init() {},
+    async charge({ eventName, count }) {
+      charged.push({ eventName, count });
+      return { eventChargeLimitReached: eventName === 'structured-extract' && charged.length >= 3 };
+    },
+    async pushData(items) { pushed.push(...items); },
+    async setValue() {},
+    async exit() {},
+  };
+
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kdp-ppe-test-'));
+  const rows = await runApifyActor({
+    input: {
+      mode: 'structured_extract',
+      startUrls: [
+        { url: 'https://docs.example.com/guide' },
+        { url: 'https://docs.example.com/second' },
+        { url: 'https://docs.example.com/guide' },
+      ],
+    },
+    storageDir: tmpDir,
+    fetchImpl: fetchStub,
+    actorSdk: stubSdk,
+  });
+
+  assert.equal(rows.length, 1);
+  assert.equal(pushed.length, 1);
+  assert.deepEqual(charged.map((c) => c.eventName), ['actor-start', 'structured-extract', 'structured-extract']);
+  const ppeSummary = JSON.parse(fs.readFileSync(path.join(tmpDir, 'key_value_stores', 'default', 'PPE_SUMMARY.json'), 'utf8'));
+  assert.equal(ppeSummary.pricingModel, 'PAY_PER_EVENT');
+  assert.equal(ppeSummary.haltedByChargeLimit, true);
+  assert.ok(ppeSummary.totalEstimatedUsd > 0);
+  fs.rmSync(tmpDir, { recursive: true, force: true });
+});

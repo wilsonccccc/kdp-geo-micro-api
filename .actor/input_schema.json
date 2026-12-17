@@ -1,26 +1,26 @@
 {
-  "title": "KDP Preflight, AI-GEO & EU AI Act Article 50 Auditor Input",
+  "title": "AI-GEO, Structured Extract, Article 50 & KDP Preflight Auditor Input",
   "type": "object",
   "schemaVersion": 1,
   "properties": {
     "mode": {
       "title": "Mode",
       "type": "string",
-      "description": "Choose geo_audit (llms.txt/robots/CSP + Article 50 signals), article50_audit (EU AI Act Article 50 compliance focus), or kdp_preflight (batch book print specs).",
-      "enum": ["geo_audit", "article50_audit", "kdp_preflight"],
+      "description": "Choose geo_audit (llms.txt/robots/CSP + Article 50 signals), article50_audit (EU AI Act Article 50 compliance), structured_extract (title, meta, OpenGraph, headings, JSON-LD for AI/MCP pipelines), or kdp_preflight (batch KDP cover wrap & royalty).",
+      "enum": ["geo_audit", "article50_audit", "structured_extract", "kdp_preflight"],
       "default": "geo_audit"
     },
     "startUrls": {
-      "title": "Target URLs (for geo_audit / article50_audit)",
+      "title": "Target URLs (for geo_audit / article50_audit / structured_extract)",
       "type": "array",
-      "description": "List of public http(s) URLs to audit.",
+      "description": "List of public http(s) URLs to audit or extract.",
       "editor": "requestListSources",
       "default": [{ "url": "https://useaitools.me/" }]
     },
     "maxUrls": {
       "title": "Max URLs per run",
       "type": "integer",
-      "description": "Upper cap (1-100) on URLs audited in a single pay-per-result Actor run.",
+      "description": "Upper cap (1-100) on URLs processed in a single Pay-Per-Event Actor run.",
       "minimum": 1,
       "maximum": 100,
       "default": 25

@@ -1,7 +1,7 @@
 export const OPENAPI_YAML = `openapi: 3.1.0
 info:
   title: KDP Preflight, Spine, AI-GEO & EU AI Act Article 50 Auditor Micro-API
-  version: 1.1.0
+  version: 1.2.0
   description: Deterministic Amazon KDP paperback cover dimensions, 300-DPI bleed box preflight audit, US printing royalty calculator, and streaming llms.txt / AI-GEO / AdSense CSP / EU AI Act Article 50 site readiness auditor.
   license:
     name: MIT
@@ -120,4 +120,21 @@ paths:
       responses:
         "200":
           description: EU AI Act Article 50 compliance score, verdict, and actionable recommendations
+  /v1/geo/structured-extract:
+    post:
+      operationId: extractStructuredSignals
+      summary: Extract clean title, meta, canonical, OpenGraph, headings, JSON-LD types, and Article 50 status from a public URL
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [url]
+              properties:
+                url: { type: string, format: uri }
+                timeoutMs: { type: integer, minimum: 500, maximum: 8000, default: 5000 }
+      responses:
+        "200":
+          description: Clean structured page metadata and Schema.org summary for AI agents and MCP pipelines
 `;

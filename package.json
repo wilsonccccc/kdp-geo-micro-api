@@ -1,7 +1,7 @@
 {
   "name": "kdp-geo-micro-api",
-  "version": "1.1.0",
-  "description": "Zero-dependency Cloudflare Workers & Apify Actor Micro-API for deterministic Amazon KDP paperback preflight/royalty calculations and streaming llms.txt / AI-GEO / EU AI Act Article 50 site audits.",
+  "version": "1.2.0",
+  "description": "Cloudflare Workers, Apify Pay-Per-Event (PPE) Actor & MCP-ready Micro-API for B2B AI-GEO / llms.txt / structured metadata audits, EU AI Act Article 50 checks, and deterministic Amazon KDP preflight calculations.",
   "type": "module",
   "license": "MIT",
   "homepage": "https://kdp-spine-calc.pages.dev/",
@@ -13,15 +13,19 @@
     "test": "node --test tests/test_api.mjs",
     "start:apify": "node apify/main.mjs"
   },
+  "optionalDependencies": {
+    "apify": "^3.2.6"
+  },
   "keywords": [
     "cloudflare-workers",
     "apify-actor",
+    "pay-per-event",
+    "mcp-server",
     "rapidapi",
     "openapi",
     "amazon-kdp",
     "llms-txt",
-    "ai-geo",
-    "adsense"
+    "ai-geo"
   ],
   "engines": {
     "node": ">=18.0.0"

@@ -499,3 +499,44 @@ export async function auditArticle50Compliance(
     wp_plugin_url: 'https://github.com/xiaomo945/useaitools-llms-txt-geo',
   };
 }
+
+function stripTags(raw) {
+  return String(raw || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+export async function extractStructuredSignals(
+  { url, timeoutMs = DEFAULT_TIMEOUT_MS },
+  { fetchImpl = fetch, maxBytes = DEFAULT_MAX_FETCH_BYTES } = {}
+) {
+  const target = validatePublicTargetUrl(url);
+  const pageFetch = await safeFetch(target.toString(), { timeoutMs, maxBytes, fetchImpl });
+  const body = String(pageFetch.text || '');
+  const htmlSignals = parseHtmlSignals(body, pageFetch.finalUrl, pageFetch.response.headers);
+  const article50 = parseArticle50Signals(body, pageFetch.response.headers);
+
+  const titleMatch = body.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+  const langMatch = body.match(/<html[^>]+lang=["']([^"']+)["']/i);
+  const h1 = [...body.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/gi)].map((m) => stripTags(m[1])).filter(Boolean).slice(0, 5);
+  const h2 = [...body.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/gi)].map((m) => stripTags(m[1])).filter(Boolean).slice(0, 15);
+
+  return {
+    auditedUrl: pageFetch.finalUrl,
+    httpStatus: pageFetch.response.status,
+    title: titleMatch ? stripTags(titleMatch[1]) : null,
+    metaDescription: extractMetaTagContent(body, 'name', 'description'),
+    lang: langMatch ? langMatch[1].trim() : null,
+    canonicalUrl: htmlSignals.canonical,
+    canonicalMatchesOrigin: htmlSignals.canonicalMatchesOrigin,
+    openGraph: {
+      title: extractMetaTagContent(body, 'property', 'og:title'),
+      description: extractMetaTagContent(body, 'property', 'og:description'),
+      type: extractMetaTagContent(body, 'property', 'og:type'),
+      image: extractMetaTagContent(body, 'property', 'og:image'),
+    },
+    headings: { h1, h2 },
+    jsonLdTypes: htmlSignals.jsonLdTypes,
+    article50Detected: article50.detected,
+    detectedAdsenseTag: htmlSignals.detectedAdsenseTag,
+    truncatedHtml: pageFetch.truncated,
+  };
+}

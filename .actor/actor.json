@@ -1,20 +1,27 @@
 {
   "actorSpecification": 1,
   "name": "kdp-geo-micro-api",
-  "title": "KDP Preflight, AI-GEO / llms.txt & EU AI Act Article 50 Auditor",
-  "description": "Batch Amazon KDP cover wrap/bleed preflight + royalty calculator and streaming llms.txt / robots.txt AI-crawler / AdSense CSP / EU AI Act Article 50 metadata auditor.",
-  "version": "1.1",
+  "title": "AI-GEO, llms.txt, Structured Extract & KDP Preflight MCP Auditor",
+  "description": "Pay-Per-Event & MCP-ready B2B utility for streaming llms.txt / robots.txt AI-crawler audits, structured metadata extraction, EU AI Act Article 50 checks, and deterministic Amazon KDP cover wrap preflight.",
+  "version": "1.2",
   "dockerfile": "../Dockerfile",
   "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "payPerEvent": "./pay_per_event.json",
+  "mcpReady": true,
+  "defaultRunOptions": {
+    "memoryMbytes": 512,
+    "timeoutSecs": 180
+  },
   "storages": {
     "dataset": {
       "actorSpecification": 1,
-      "title": "Audit Results",
+      "title": "Audit & Extraction Results",
       "views": {
         "overview": {
           "title": "Overview",
           "transformation": {
-            "fields": ["mode", "url", "score", "verdict", "article50Detected", "issues"]
+            "fields": ["mode", "url", "score", "verdict", "article50Detected", "title", "jsonLdTypes", "issues"]
           }
         }
       }

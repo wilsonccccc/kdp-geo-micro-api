@@ -1,0 +1,24 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "mode": { "type": "string", "title": "Execution Mode" },
+    "url": { "type": "string", "title": "Audited or Extracted URL" },
+    "score": { "type": "integer", "title": "Compliance / GEO Score (0-100)" },
+    "verdict": { "type": "string", "title": "Audit Verdict (PASS/REVIEW/FAIL/MISSING)" },
+    "article50Detected": { "type": "boolean", "title": "Article 50 Disclosure Detected" },
+    "title": { "type": "string", "title": "Page Title" },
+    "canonicalUrl": { "type": "string", "title": "Canonical URL" },
+    "jsonLdTypes": { "type": "array", "title": "Detected Schema.org JSON-LD Types" },
+    "spec": { "type": "object", "title": "Computed KDP Cover & Bleed Spec" },
+    "royalty": { "type": "object", "title": "Estimated KDP Print Cost & Royalty" },
+    "issues": { "type": "array", "title": "Actionable Audit Recommendations" }
+  },
+  "views": {
+    "overview": {
+      "title": "Audit & Extraction Results",
+      "transformation": {
+        "fields": ["mode", "url", "score", "verdict", "article50Detected", "title", "jsonLdTypes", "issues"]
+      }
+    }
+  }
+}

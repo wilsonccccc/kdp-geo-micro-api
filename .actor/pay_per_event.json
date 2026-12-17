@@ -1,0 +1,31 @@
+{
+  "pricingModel": "PAY_PER_EVENT",
+  "currency": "USD",
+  "events": {
+    "actor-start": {
+      "eventTitle": "Actor run startup",
+      "eventDescription": "Charged once per Actor execution or MCP Server initialization.",
+      "eventPriceUsd": 0.0005
+    },
+    "geo-url-audit": {
+      "eventTitle": "AI-GEO & llms.txt URL Audit",
+      "eventDescription": "Audits 1 public URL for llms.txt, robots.txt AI bots (GPTBot/ClaudeBot/PerplexityBot), canonical, JSON-LD, and AdSense CSP.",
+      "eventPriceUsd": 0.003
+    },
+    "article50-url-audit": {
+      "eventTitle": "EU AI Act Article 50 URL Audit",
+      "eventDescription": "Audits 1 public URL for machine-readable AI provenance meta tags, DOM transparency markers, and IPTC/C2PA signals.",
+      "eventPriceUsd": 0.003
+    },
+    "kdp-preflight-job": {
+      "eventTitle": "KDP Cover Wrap & Royalty Calculation",
+      "eventDescription": "Computes 300-DPI paperback cover wrap dimensions, spine width, inside gutter compliance, and US KDP royalty estimates.",
+      "eventPriceUsd": 0.002
+    },
+    "structured-extract": {
+      "eventTitle": "Structured AI-Ready Metadata Extract",
+      "eventDescription": "Extracts clean title, description, canonical, OpenGraph, H1/H2 headings, and Schema.org JSON-LD types from 1 URL.",
+      "eventPriceUsd": 0.004
+    }
+  }
+}
