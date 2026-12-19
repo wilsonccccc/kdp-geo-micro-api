@@ -1,5 +1,7 @@
 # AI-GEO, llms.txt, Structured Extract & KDP Preflight MCP Micro-API (`v1.2.0`)
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-xiaomo945-kdp-geo-micro-api-e5090952/badge.svg)](https://www.tensorblock.co/mcp/servers/github-xiaomo945-kdp-geo-micro-api-e5090952)
+
 Zero-dependency **Cloudflare Workers**, **RapidAPI** (OpenAPI 3.1), **Apify Pay-Per-Event (`PPE`) Actor**, and **MCP-Ready** Micro-API for deterministic B2B AI-search readiness audits, clean structured metadata extraction, EU AI Act Article 50 verification, and Amazon KDP cover/bleed math.
 
 - **Live Edge API (`v1.2.0`)**: [`https://kdp-geo-micro-api.f76560453.workers.dev`](https://kdp-geo-micro-api.f76560453.workers.dev)
